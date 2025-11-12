@@ -25,7 +25,7 @@ const Dashboard = () => {
   const handleDeposit = () => {
     const value = parseFloat(amount);
     if (isNaN(value) || value <= 0) {
-      toast.error('Please enter a valid amount');
+      toast.error('Invalid amount! Amount must be greater than 0.');
       return;
     }
     deposit(value);
@@ -37,7 +37,7 @@ const Dashboard = () => {
   const handleWithdraw = () => {
     const value = parseFloat(amount);
     if (isNaN(value) || value <= 0) {
-      toast.error('Please enter a valid amount');
+      toast.error('Invalid amount! Amount must be greater than 0.');
       return;
     }
     const success = withdraw(value);
@@ -46,7 +46,11 @@ const Dashboard = () => {
       setAmount('');
       setShowWithdraw(false);
     } else {
-      toast.error('Insufficient balance');
+      if (value > (user?.balance || 0)) {
+        toast.error('Insufficient funds! Your balance is insufficient.');
+      } else {
+        toast.error('Withdrawal failed! Please try again.');
+      }
     }
   };
 
@@ -234,40 +238,59 @@ const Dashboard = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {transactions.map((transaction) => (
-              <div
-                key={transaction.id}
-                className="flex items-center justify-between rounded-lg border p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                    transaction.type === 'deposit' ? 'bg-accent/10' : 'bg-destructive/10'
-                  }`}>
-                    {transaction.type === 'deposit' ? (
-                      <ArrowUpCircle className="h-5 w-5 text-accent" />
-                    ) : (
-                      <ArrowDownCircle className="h-5 w-5 text-destructive" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-medium capitalize">{transaction.type}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {transaction.date.toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className={`text-lg font-semibold ${
-                    transaction.type === 'deposit' ? 'text-accent' : 'text-destructive'
-                  }`}>
-                    {transaction.type === 'deposit' ? '+' : '-'}${transaction.amount.toFixed(2)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Balance: ${transaction.balance.toFixed(2)}
-                  </p>
-                </div>
+            {transactions.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">No transactions found.</p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Current Balance: ${user?.balance.toFixed(2)}
+                </p>
               </div>
-            ))}
+            ) : (
+              <>
+                <div className="text-sm text-muted-foreground mb-2">
+                  Last 5 Transactions:
+                </div>
+                {transactions.slice(0, 5).map((transaction) => (
+                  <div
+                    key={transaction.id}
+                    className="flex items-center justify-between rounded-lg border p-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                        transaction.type === 'deposit' ? 'bg-accent/10' : 'bg-destructive/10'
+                      }`}>
+                        {transaction.type === 'deposit' ? (
+                          <ArrowUpCircle className="h-5 w-5 text-accent" />
+                        ) : (
+                          <ArrowDownCircle className="h-5 w-5 text-destructive" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-medium uppercase">{transaction.type}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {transaction.date.toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className={`text-lg font-semibold ${
+                        transaction.type === 'deposit' ? 'text-accent' : 'text-destructive'
+                      }`}>
+                        {transaction.type === 'deposit' ? '+' : '-'}${transaction.amount.toFixed(2)}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Balance After: ${transaction.balance.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                <div className="mt-4 pt-4 border-t">
+                  <p className="text-sm text-muted-foreground">
+                    Current Balance: <span className="font-semibold text-foreground">${user?.balance.toFixed(2)}</span>
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>

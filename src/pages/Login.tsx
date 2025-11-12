@@ -14,15 +14,19 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const success = login(accountNumber, pin);
-    if (success) {
-      toast.success('Login successful!');
-      navigate('/dashboard');
-    } else {
-      toast.error('Invalid credentials. Try: 1234567890 / 1234');
+    try {
+      const success = await login(accountNumber, pin);
+      if (success) {
+        toast.success('Authentication successful! Welcome!');
+        navigate('/dashboard');
+      } else {
+        toast.error('Invalid Account Number or PIN! Hint: Use Account Number: 1111, PIN: 1111');
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Login failed. Please try again.');
     }
   };
 
@@ -80,11 +84,13 @@ const Login = () => {
           
           <div className="mt-6 rounded-lg bg-muted/50 p-4">
             <p className="text-center text-sm text-muted-foreground">
-              Demo Credentials:
+              Demo Accounts (for testing):
               <br />
-              <span className="font-mono font-medium text-foreground">Account: 1234567890</span>
+              <span className="font-mono font-medium text-foreground">Account 1: 1111 / PIN: 1111</span>
               <br />
-              <span className="font-mono font-medium text-foreground">PIN: 1234</span>
+              <span className="font-mono font-medium text-foreground">Account 2: 2222 / PIN: 2222</span>
+              <br />
+              <span className="text-xs text-muted-foreground mt-1 block">Initial Balance: $5000.00 / $3000.00</span>
             </p>
           </div>
         </CardContent>
